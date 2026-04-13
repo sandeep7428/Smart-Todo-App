@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Smart Todo App</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',sans-serif;background:#060612;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;}
+.app{background:#0f0f1a;border-radius:16px;padding:2rem;width:100%;max-width:680px;color:#e2e8f0;}
+.app-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;}
+.app-title{font-size:22px;font-weight:700;color:#fff;}
+.stats{display:flex;gap:8px;}
+.stat-pill{background:#1e1e3a;border-radius:99px;padding:4px 14px;font-size:12px;color:#a78bfa;}
+
+.progress-wrap{margin-bottom:1.2rem;}
+.progress-label{font-size:12px;color:#888;margin-bottom:4px;}
+.progress-bar{background:#1a1a2e;border-radius:99px;height:6px;}
+.progress-fill{height:100%;background:#7c3aed;border-radius:99px;transition:width 0.3s;}
+
+.add-section{background:#1a1a2e;border-radius:12px;padding:1.2rem;margin-bottom:1rem;border:1px solid #2d2d5a;}
+.add-label{font-size:12px;color:#a78bfa;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;}
+.big-input{width:100%;background:#0f0f1a;border:2px solid #7c3aed;border-radius:8px;padding:12px 16px;font-size:16px;color:#fff;outline:none;margin-bottom:10px;font-family:'Segoe UI',sans-serif;}
+.big-input::placeholder{color:#555;}
+.big-input:focus{border-color:#a78bfa;}
+
+.selects-row{display:flex;gap:8px;}
+.sel{flex:1;background:#0f0f1a;border:1px solid #2d2d5a;border-radius:8px;padding:10px;font-size:13px;color:#ccc;outline:none;font-family:'Segoe UI',sans-serif;}
+.add-btn{padding:10px 24px;background:#7c3aed;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:'Segoe UI',sans-serif;}
+.add-btn:hover{background:#6d28d9;}
+
+.search-input{width:100%;background:#1a1a2e;border:1px solid #2d2d5a;border-radius:8px;padding:10px 14px;font-size:14px;color:#e2e8f0;outline:none;margin-bottom:10px;font-family:'Segoe UI',sans-serif;}
+.search-input::placeholder{color:#555;}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;}
+.fbtn{padding:6px 14px;border-radius:99px;font-size:12px;border:1px solid #2d2d5a;background:transparent;color:#888;cursor:pointer;font-family:'Segoe UI',sans-serif;}
+.fbtn.active{background:#7c3aed;color:#fff;border-color:#7c3aed;}
+
+.todo-list{display:flex;flex-direction:column;gap:8px;}
+.todo-item{background:#1a1a2e;border:1px solid #2d2d5a;border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:12px;}
+.todo-item.done-item{opacity:0.5;}
+.chk{width:20px;height:20px;border-radius:6px;border:2px solid #555;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;color:#fff;}
+.chk.checked{background:#7c3aed;border-color:#7c3aed;}
+.task-info{flex:1;}
+.task-text{font-size:14px;color:#e2e8f0;margin-bottom:4px;}
+.task-text.striked{text-decoration:line-through;color:#555;}
+.task-meta{display:flex;gap:6px;}
+.bp{font-size:10px;padding:2px 8px;border-radius:99px;font-weight:600;}
+.bp-high{background:#3b0f0f;color:#f87171;}
+.bp-medium{background:#2d2200;color:#fbbf24;}
+.bp-low{background:#0f2d1a;color:#4ade80;}
+.bc{font-size:10px;padding:2px 8px;border-radius:99px;background:#1e1e3a;color:#a78bfa;}
+.del-btn{background:none;border:none;color:#444;cursor:pointer;font-size:22px;padding:0 4px;line-height:1;}
+.del-btn:hover{color:#f87171;}
+.empty{text-align:center;padding:2rem;font-size:14px;color:#444;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="app-header">
+    <div class="app-title">Smart Todo</div>
+    <div class="stats">
+      <span class="stat-pill" id="stat-total">0 tasks</span>
+      <span class="stat-pill" id="stat-done">0 done</span>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label" id="prog-label">0% completed</div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="add-section">
+    <div class="add-label">Write your task below 👇</div>
+    <input class="big-input" id="taskInput" placeholder="e.g. Learn React Hooks, Buy groceries..."/>
+    <div class="selects-row">
+      <select class="sel" id="priSel">
+        <option value="high">🔴 High Priority</option>
+        <option value="medium" selected>🟡 Medium Priority</option>
+        <option value="low">🟢 Low Priority</option>
+      </select>
+      <select class="sel" id="catSel">
+        <option value="Work">💼 Work</option>
+        <option value="Personal">👤 Personal</option>
+        <option value="Shopping">🛒 Shopping</option>
+        <option value="Other">📌 Other</option>
+      </select>
+      <button class="add-btn" onclick="addTask()">+ Add Task</button>
+    </div>
+  </div>
+
+  <input class="search-input" id="searchInput" placeholder="🔍 Search tasks..." oninput="render()"/>
+
+  <div class="filters">
+    <button class="fbtn active" onclick="setFilter('all',this)">All</button>
+    <button class="fbtn" onclick="setFilter('active',this)">Active</button>
+    <button class="fbtn" onclick="setFilter('done',this)">Completed</button>
+    <button class="fbtn" onclick="setFilter('high',this)">High Priority</button>
+    <button class="fbtn" onclick="setFilter('Work',this)">Work</button>
+    <button class="fbtn" onclick="setFilter('Personal',this)">Personal</button>
+  </div>
+
+  <div class="todo-list" id="todoList"></div>
+</div>
+
+<script>
+let tasks = [];
+let filter = 'all';
+
+function setFilter(f, btn) {
+  filter = f;
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function addTask() {
+  const text = document.getElementById('taskInput').value.trim();
+  if (!text) {
+    alert('Please write a task first!');
+    return;
+  }
+  tasks.unshift({
+    id: Date.now(),
+    text,
+    pri: document.getElementById('priSel').value,
+    cat: document.getElementById('catSel').value,
+    done: false
+  });
+  document.getElementById('taskInput').value = '';
+  saveToLocal();
+  render();
+}
+
+document.getElementById('taskInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addTask();
+});
+
+function toggleTask(id) {
+  const t = tasks.find(t => t.id === id);
+  if (t) t.done = !t.done;
+  saveToLocal();
+  render();
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  saveToLocal();
+  render();
+}
+
+function saveToLocal() {
+  localStorage.setItem('smart-todo-tasks', JSON.stringify(tasks));
+}
+
+function loadFromLocal() {
+  const saved = localStorage.getItem('smart-todo-tasks');
+  if (saved) tasks = JSON.parse(saved);
+}
+
+function render() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = tasks.filter(t => t.text.toLowerCase().includes(search));
+
+  if (filter === 'active') filtered = filtered.filter(t => !t.done);
+  else if (filter === 'done') filtered = filtered.filter(t => t.done);
+  else if (filter === 'high') filtered = filtered.filter(t => t.pri === 'high');
+  else if (['Work','Personal','Shopping','Other'].includes(filter))
+    filtered = filtered.filter(t => t.cat === filter);
+
+  const total = tasks.length;
+  const done = tasks.filter(t => t.done).length;
+  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+  document.getElementById('stat-total').textContent = total + ' tasks';
+  document.getElementById('stat-done').textContent = done + ' done';
+  document.getElementById('prog-label').textContent = pct + '% completed';
+  document.getElementById('prog-fill').style.width = pct + '%';
+
+  const list = document.getElementById('todoList');
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty">No tasks found</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(t => `
+    <div class="todo-item ${t.done ? 'done-item' : ''}">
+      <div class="chk ${t.done ? 'checked' : ''}" onclick="toggleTask(${t.id})">
+        ${t.done ? '✓' : ''}
+      </div>
+      <div class="task-info">
+        <div class="task-text ${t.done ? 'striked' : ''}">${t.text}</div>
+        <div class="task-meta">
+          <span class="bp bp-${t.pri}">${t.pri.toUpperCase()}</span>
+          <span class="bc">${t.cat}</span>
+        </div>
+      </div>
+      <button class="del-btn" onclick="deleteTask(${t.id})">×</button>
+    </div>
+  `).join('');
+}
+
+loadFromLocal();
+render();
+</script>
+</body>
+</html>
